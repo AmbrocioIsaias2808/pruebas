@@ -1,0 +1,6 @@
+{
+  "order": 5,
+  "title": "Serie de Fibonacci",
+  "difficulty": "media",
+  "description": "Lee un número `n` e imprime los primeros `n` términos de la serie de Fibonacci (empezando en 0, 1), separados por espacio, en una sola línea. Si `n` es 0, imprime una línea vacía."
+}

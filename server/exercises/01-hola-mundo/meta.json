@@ -1,0 +1,6 @@
+{
+  "order": 1,
+  "title": "Hola, mundo",
+  "difficulty": "facil",
+  "description": "Completa el programa para que imprima exactamente `Hola, mundo!` seguido de un salto de línea. Busca el comentario `TODO` en el código."
+}

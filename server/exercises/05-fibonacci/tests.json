@@ -1,0 +1,8 @@
+{
+  "tests": [
+    { "name": "n = 5", "stdin": "5", "expected": "0 1 1 2 3", "hidden": false },
+    { "name": "n = 1", "stdin": "1", "expected": "0", "hidden": false },
+    { "name": "n = 0", "stdin": "0", "expected": "", "hidden": true },
+    { "name": "n = 10", "stdin": "10", "expected": "0 1 1 2 3 5 8 13 21 34", "hidden": true }
+  ]
+}

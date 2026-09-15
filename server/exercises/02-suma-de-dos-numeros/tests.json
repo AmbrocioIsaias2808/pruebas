@@ -1,0 +1,8 @@
+{
+  "tests": [
+    { "name": "positivos", "stdin": "2 3", "expected": "5", "hidden": false },
+    { "name": "con negativos", "stdin": "-4 10", "expected": "6", "hidden": false },
+    { "name": "ambos negativos", "stdin": "-7 -8", "expected": "-15", "hidden": true },
+    { "name": "con cero", "stdin": "0 0", "expected": "0", "hidden": true }
+  ]
+}

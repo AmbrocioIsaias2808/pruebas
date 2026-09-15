@@ -1,0 +1,6 @@
+{
+  "order": 3,
+  "title": "Arregla el bucle",
+  "difficulty": "facil",
+  "description": "El programa debería leer un número `n` e imprimir los números del 1 al n (inclusive), uno por línea. Tiene un error en la condición del bucle: corrígelo."
+}
