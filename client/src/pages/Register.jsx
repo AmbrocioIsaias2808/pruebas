@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { apiErrorMessage } from '../api';
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get('next');
   const [displayName, setDisplayName] = useState('');
+  const [controlNumber, setControlNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,8 +20,8 @@ export default function Register() {
     setError('');
     setBusy(true);
     try {
-      await register(email, password, displayName);
-      navigate('/');
+      await register(email, password, displayName, controlNumber);
+      navigate(next || '/');
     } catch (err) {
       setError(apiErrorMessage(err, 'No se pudo crear la cuenta.'));
     } finally {
@@ -32,11 +35,15 @@ export default function Register() {
         <h1>Crear cuenta</h1>
         <label>
           Nombre
+          <input type="text" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+        </label>
+        <label>
+          Número de control
           <input
             type="text"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="Opcional"
+            required
+            value={controlNumber}
+            onChange={(e) => setControlNumber(e.target.value)}
           />
         </label>
         <label>
@@ -58,7 +65,7 @@ export default function Register() {
           {busy ? 'Creando…' : 'Crear cuenta'}
         </button>
         <p className="auth-switch">
-          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+          ¿Ya tienes cuenta? <Link to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}>Inicia sesión</Link>
         </p>
       </form>
     </div>

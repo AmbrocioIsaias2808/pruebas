@@ -8,7 +8,9 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "docker:build-runner": "docker build -t cpp-judge-runner -f docker/runner.Dockerfile docker"
+    "docker:build-runner": "docker build -t cpp-judge-runner -f docker/runner.Dockerfile docker",
+    "set-role": "node src/scripts/setRole.js",
+    "seed": "node src/scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

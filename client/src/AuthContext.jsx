@@ -25,10 +25,18 @@ export function AuthProvider({ children }) {
     setUser(res.data.user);
   }, []);
 
-  const register = useCallback(async (email, password, displayName) => {
-    const res = await api.post('/auth/register', { email, password, displayName });
+  const register = useCallback(async (email, password, displayName, controlNumber) => {
+    const res = await api.post('/auth/register', { email, password, displayName, controlNumber });
     setToken(res.data.token);
     setUser(res.data.user);
+  }, []);
+
+  // Used by the quick-join flow (/p/:code), which returns a token+user
+  // directly from POST /practices/by-code/:code/join instead of going
+  // through /auth/login or /auth/register.
+  const setSession = useCallback((token, user) => {
+    setToken(token);
+    setUser(user);
   }, []);
 
   const logout = useCallback(() => {
@@ -37,7 +45,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, setSession }}>
       {children}
     </AuthContext.Provider>
   );

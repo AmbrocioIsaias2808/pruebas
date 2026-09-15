@@ -12,7 +12,10 @@ export default function Navbar() {
       </Link>
       {user && (
         <div className="navbar-user">
-          <span>{user.displayName}</span>
+          <span>
+            {user.displayName}
+            <span className="role-tag">{user.role === 'docente' ? 'Docente' : 'Alumno'}</span>
+          </span>
           <button
             type="button"
             className="btn btn-ghost"

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { api } from '../api';
+import { Link, useParams } from 'react-router-dom';
+import { api, apiErrorMessage } from '../api';
 
 const STATUS_LABEL = {
   locked: 'Bloqueado',
@@ -14,25 +14,33 @@ const DIFFICULTY_LABEL = {
   dificil: 'Difícil',
 };
 
-export default function ExerciseList() {
-  const [exercises, setExercises] = useState(null);
+export default function PracticeExercises() {
+  const { id } = useParams();
+  const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setData(null);
+    setError('');
     api
-      .get('/exercises')
-      .then((res) => setExercises(res.data.exercises))
-      .catch(() => setError('No se pudieron cargar los ejercicios.'));
-  }, []);
+      .get(`/practices/${id}/exercises`)
+      .then((res) => setData(res.data))
+      .catch((err) => setError(apiErrorMessage(err, 'No se pudieron cargar los ejercicios.')));
+  }, [id]);
 
   if (error) return <p className="form-error">{error}</p>;
-  if (!exercises) return <div className="page-loading">Cargando…</div>;
+  if (!data) return <div className="page-loading">Cargando…</div>;
 
+  const { practice, exercises } = data;
   const completedCount = exercises.filter((e) => e.status === 'completed').length;
 
   return (
     <div className="page">
-      <h1>Ejercicios</h1>
+      <Link to="/" className="back-link">
+        ← Mis prácticas
+      </Link>
+      <h1>{practice.title}</h1>
+      {practice.description && <p className="muted">{practice.description}</p>}
       <p className="muted">
         {completedCount} de {exercises.length} completados
       </p>
@@ -43,18 +51,20 @@ export default function ExerciseList() {
             <>
               <span className={`status-dot status-${ex.status}`} aria-hidden="true" />
               <span className="exercise-title">
-                {ex.order}. {ex.title}
+                {ex.orderIndex}. {ex.title}
               </span>
-              <span className={`badge badge-${ex.difficulty}`}>{DIFFICULTY_LABEL[ex.difficulty] || ex.difficulty}</span>
+              <span className={`badge badge-${ex.difficulty}`}>
+                {DIFFICULTY_LABEL[ex.difficulty] || ex.difficulty}
+              </span>
               <span className="exercise-status">{STATUS_LABEL[ex.status]}</span>
             </>
           );
           return (
-            <li key={ex.slug} className={locked ? 'exercise-item locked' : 'exercise-item'}>
+            <li key={ex.id} className={locked ? 'exercise-item locked' : 'exercise-item'}>
               {locked ? (
                 <span className="exercise-row">{content}</span>
               ) : (
-                <Link to={`/exercises/${ex.slug}`} className="exercise-row">
+                <Link to={`/practices/${practice.id}/exercises/${ex.id}`} className="exercise-row">
                   {content}
                 </Link>
               )}

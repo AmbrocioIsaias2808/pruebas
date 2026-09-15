@@ -45,7 +45,7 @@ function TestResultRow({ result }) {
 }
 
 export default function ExerciseDetail() {
-  const { slug } = useParams();
+  const { id: practiceId, exerciseId } = useParams();
   const [exercise, setExercise] = useState(null);
   const [code, setCode] = useState('');
   const [loadError, setLoadError] = useState('');
@@ -62,47 +62,47 @@ export default function ExerciseDetail() {
     setSubmitOutcome(null);
     setLoadError('');
     api
-      .get(`/exercises/${slug}`)
+      .get(`/exercises/${exerciseId}`)
       .then((res) => {
         setExercise(res.data.exercise);
         setCode(res.data.exercise.code);
       })
       .catch((err) => setLoadError(apiErrorMessage(err, 'No se pudo cargar el ejercicio.')));
-  }, [slug]);
+  }, [exerciseId]);
 
   const handleRun = useCallback(async () => {
     setActionError('');
     setSubmitOutcome(null);
     setRunning(true);
     try {
-      const res = await api.post(`/exercises/${slug}/run`, { code });
+      const res = await api.post(`/exercises/${exerciseId}/run`, { code });
       setRunOutcome(res.data);
     } catch (err) {
       setActionError(apiErrorMessage(err, 'No se pudo ejecutar el código.'));
     } finally {
       setRunning(false);
     }
-  }, [slug, code]);
+  }, [exerciseId, code]);
 
   const handleSubmit = useCallback(async () => {
     setActionError('');
     setRunOutcome(null);
     setSubmitting(true);
     try {
-      const res = await api.post(`/exercises/${slug}/submit`, { code });
+      const res = await api.post(`/exercises/${exerciseId}/submit`, { code });
       setSubmitOutcome(res.data);
     } catch (err) {
       setActionError(apiErrorMessage(err, 'No se pudo enviar la solución.'));
     } finally {
       setSubmitting(false);
     }
-  }, [slug, code]);
+  }, [exerciseId, code]);
 
   if (loadError) {
     return (
       <div className="page">
         <p className="form-error">{loadError}</p>
-        <Link to="/">Volver a los ejercicios</Link>
+        <Link to={`/practices/${practiceId}`}>Volver a los ejercicios</Link>
       </div>
     );
   }
@@ -114,11 +114,11 @@ export default function ExerciseDetail() {
   return (
     <div className="exercise-page">
       <div className="exercise-panel">
-        <Link to="/" className="back-link">
+        <Link to={`/practices/${practiceId}`} className="back-link">
           ← Todos los ejercicios
         </Link>
         <h1>
-          {exercise.order}. {exercise.title}
+          {exercise.orderIndex}. {exercise.title}
         </h1>
         <span className={`badge badge-${exercise.difficulty}`}>
           {DIFFICULTY_LABEL[exercise.difficulty] || exercise.difficulty}
@@ -164,13 +164,15 @@ export default function ExerciseDetail() {
                 {isSubmitResult && (
                   <div className={`submit-banner ${outcome.allPassed ? 'success' : 'fail'}`}>
                     {outcome.allPassed ? (
-                      outcome.unlockedNextSlug ? (
+                      outcome.unlockedNextExerciseId ? (
                         <>
                           ¡Ejercicio completado! Se desbloqueó el siguiente.{' '}
-                          <Link to={`/exercises/${outcome.unlockedNextSlug}`}>Ir al siguiente →</Link>
+                          <Link to={`/practices/${practiceId}/exercises/${outcome.unlockedNextExerciseId}`}>
+                            Ir al siguiente →
+                          </Link>
                         </>
                       ) : (
-                        '¡Ejercicio completado! Has terminado todos los ejercicios disponibles.'
+                        '¡Ejercicio completado! Has terminado todos los ejercicios de esta práctica.'
                       )
                     ) : (
                       'Todavía no pasa todos los casos. Revisa los resultados y vuelve a intentar.'

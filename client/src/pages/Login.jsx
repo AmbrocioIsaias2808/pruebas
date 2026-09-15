@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { apiErrorMessage } from '../api';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get('next');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,7 +19,7 @@ export default function Login() {
     setBusy(true);
     try {
       await login(email, password);
-      navigate('/');
+      navigate(next || '/');
     } catch (err) {
       setError(apiErrorMessage(err, 'No se pudo iniciar sesión.'));
     } finally {
@@ -47,7 +49,8 @@ export default function Login() {
           {busy ? 'Entrando…' : 'Entrar'}
         </button>
         <p className="auth-switch">
-          ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
+          ¿No tienes cuenta?{' '}
+          <Link to={next ? `/register?next=${encodeURIComponent(next)}` : '/register'}>Regístrate</Link>
         </p>
       </form>
     </div>
