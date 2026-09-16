@@ -75,6 +75,36 @@ npm run seed -- tu-correo@ejemplo.com
 
 El comando `seed` imprime el enlace (`/p/<código>`) listo para compartir con tus alumnos.
 
+## Despliegue en un servidor (producción)
+
+Para un servidor Ubuntu/Debian propio (VPS, on-prem, etc.), `deploy/install.sh` automatiza todo: instala Docker/Node/nginx si faltan, genera `server/.env` con un `JWT_SECRET` aleatorio, construye la imagen sandbox, compila el frontend, y deja el backend corriendo como servicio de systemd (`cpp-judge`) detrás de nginx.
+
+```bash
+git clone -b claude/cpp-exercises-platform-1aih6h https://github.com/AmbrocioIsaias2808/pruebas.git cpp-judge
+cd cpp-judge
+sudo ./deploy/install.sh                 # sirve por IP, sin HTTPS
+sudo ./deploy/install.sh tu-dominio.com   # o con un dominio ya apuntando al servidor
+```
+
+Es idempotente: si algo falla a medio camino (por ejemplo el clásico `authentication required` de Docker Hub al jalar la imagen base — el script ya hace `docker logout` antes de intentar), simplemente vuelve a correrlo.
+
+Con dominio, para activar HTTPS después: `sudo certbot --nginx -d tu-dominio.com` (instala certbot con `sudo apt install certbot python3-certbot-nginx` si no lo tienes).
+
+Cuando subas cambios de código más adelante:
+
+```bash
+cd cpp-judge
+sudo ./deploy/update.sh   # git pull + reinstala deps + recompila + reinicia el servicio
+```
+
+Comandos útiles una vez desplegado:
+
+```bash
+sudo systemctl status cpp-judge     # estado del backend
+sudo journalctl -u cpp-judge -f     # logs en vivo
+sudo systemctl restart cpp-judge    # reiniciar tras cambiar server/.env a mano
+```
+
 ## Flujo de uso
 
 ### Como docente
