@@ -28,6 +28,16 @@ export default function PracticeExercises() {
       .catch((err) => setError(apiErrorMessage(err, 'No se pudieron cargar los ejercicios.')));
   }, [id]);
 
+  useEffect(() => {
+    // The exercise editor pulls in Monaco (~1MB+ gzipped). Fetching that chunk
+    // in the background while the student is still browsing this list means
+    // it's already cached by the time they click into an exercise.
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 200));
+    const cancelIdle = window.cancelIdleCallback || clearTimeout;
+    const handle = idle(() => import('./ExerciseDetail'));
+    return () => cancelIdle(handle);
+  }, []);
+
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <div className="page-loading">Cargando…</div>;
 

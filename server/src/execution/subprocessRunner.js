@@ -10,7 +10,7 @@ import { runProcess } from './processUtils.js';
 export async function compile(tempDir) {
   const result = await runProcess(
     'g++',
-    ['-O2', '-std=c++17', '-Wall', '-o', 'prog', 'main.cpp'],
+    ['-O1', '-std=c++17', '-Wall', '-o', 'prog', 'main.cpp'],
     { cwd: tempDir, timeoutMs: config.compileTimeoutMs }
   );
   return { success: result.code === 0 && !result.timedOut, ...result };

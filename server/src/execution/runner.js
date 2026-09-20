@@ -6,6 +6,7 @@ import { config } from '../config.js';
 import { truncate } from './processUtils.js';
 import * as dockerBackend from './dockerRunner.js';
 import * as subprocessBackend from './subprocessRunner.js';
+import { withExecutionSlot } from './concurrencyLimiter.js';
 
 const backend = config.executionMode === 'docker' ? dockerBackend : subprocessBackend;
 
@@ -29,6 +30,9 @@ function normalize(text) {
 function makeTempDir() {
   const dir = path.join(os.tmpdir(), 'cpp-judge', crypto.randomUUID());
   fs.mkdirSync(dir, { recursive: true, mode: 0o777 });
+  // mkdirSync's mode is masked by the process umask, so the dir can end up
+  // without write access for the container's non-root user; chmod bypasses umask.
+  fs.chmodSync(dir, 0o777);
   return dir;
 }
 
@@ -41,7 +45,11 @@ function cleanup(dir) {
  * Returns { compileError, results } — results[i] omits stdin/expected/actual
  * for hidden tests so the client only ever gets a pass/fail signal for those.
  */
-export async function runSubmission({ code, tests }) {
+export function runSubmission({ code, tests }) {
+  return withExecutionSlot(() => runSubmissionNow({ code, tests }));
+}
+
+async function runSubmissionNow({ code, tests }) {
   const tempDir = makeTempDir();
   try {
     fs.writeFileSync(path.join(tempDir, 'main.cpp'), code, { mode: 0o644 });

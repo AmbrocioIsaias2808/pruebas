@@ -93,7 +93,7 @@ export default function App() {
             }
           />
           <Route
-            path="/docente/practices/:id/students/:userId"
+            path="/docente/practices/:id/links/:linkId/students/:userId"
             element={
               <TeacherRoute>
                 <StudentDetail />

@@ -9,24 +9,24 @@ const STATUS_LABEL = {
 };
 
 export default function StudentDetail() {
-  const { id: practiceId, userId } = useParams();
+  const { id: practiceId, linkId, userId } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(null);
 
   useEffect(() => {
     api
-      .get(`/practices/${practiceId}/students/${userId}`)
+      .get(`/practices/links/${linkId}/students/${userId}`)
       .then((res) => setData(res.data))
       .catch((err) => setError(apiErrorMessage(err, 'No se pudo cargar el detalle del alumno.')));
-  }, [practiceId, userId]);
+  }, [linkId, userId]);
 
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <div className="page-loading">Cargando…</div>;
 
   return (
-    <div className="page">
-      <Link to={`/docente/practices/${practiceId}`} className="back-link">
+    <div className="page-wide">
+      <Link to={`/docente/practices/${practiceId}?tab=students`} className="back-link">
         ← Volver a la práctica
       </Link>
       <h1>{data.student.displayName}</h1>

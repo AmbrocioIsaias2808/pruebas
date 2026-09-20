@@ -10,6 +10,35 @@ const DIFFICULTY_LABEL = {
   dificil: 'Difícil',
 };
 
+const CONFETTI_COLORS = ['#5b8cff', '#3ecf8e', '#e3b341', '#f0546a'];
+
+function CelebrationOverlay({ exerciseCount, onClose }) {
+  return (
+    <div className="celebration-overlay" onClick={onClose}>
+      <div className="celebration-card" onClick={(e) => e.stopPropagation()}>
+        {Array.from({ length: 16 }).map((_, i) => (
+          <span
+            key={i}
+            className="confetti-piece"
+            style={{
+              left: `${(i * 61) % 100}%`,
+              background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+              animationDuration: `${1.8 + (i % 5) * 0.35}s`,
+              animationDelay: `${(i % 7) * 0.12}s`,
+            }}
+          />
+        ))}
+        <div className="celebration-emoji">🎉</div>
+        <h2>¡Felicidades!</h2>
+        <p className="muted">Completaste los {exerciseCount} ejercicios de esta práctica.</p>
+        <Link to="/" className="btn btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
+          Volver a mis prácticas
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function TestResultRow({ result }) {
   const status = result.timedOut ? 'Tiempo excedido' : result.passed ? 'Correcto' : 'Incorrecto';
   return (
@@ -53,7 +82,19 @@ export default function ExerciseDetail() {
   const [submitOutcome, setSubmitOutcome] = useState(null);
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [celebrationDismissed, setCelebrationDismissed] = useState(false);
+  const busy = running || submitting || resetting;
+
+  useEffect(() => {
+    if (!busy) return undefined;
+    setElapsedSeconds(0);
+    const start = Date.now();
+    const interval = setInterval(() => setElapsedSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(interval);
+  }, [busy]);
 
   useEffect(() => {
     setExercise(null);
@@ -87,6 +128,7 @@ export default function ExerciseDetail() {
   const handleSubmit = useCallback(async () => {
     setActionError('');
     setRunOutcome(null);
+    setCelebrationDismissed(false);
     setSubmitting(true);
     try {
       const res = await api.post(`/exercises/${exerciseId}/submit`, { code });
@@ -97,6 +139,29 @@ export default function ExerciseDetail() {
       setSubmitting(false);
     }
   }, [exerciseId, code]);
+
+  const handleReset = useCallback(async () => {
+    if (
+      !window.confirm(
+        'Esto borrará tu código actual de este ejercicio y lo regresará al inicial. Tu avance en los demás ejercicios no se ve afectado. ¿Continuar?'
+      )
+    ) {
+      return;
+    }
+    setActionError('');
+    setRunOutcome(null);
+    setSubmitOutcome(null);
+    setResetting(true);
+    try {
+      const res = await api.post(`/exercises/${exerciseId}/reset`);
+      setCode(res.data.code);
+      setExercise((prev) => (prev ? { ...prev, status: res.data.status, attempts: res.data.attempts } : prev));
+    } catch (err) {
+      setActionError(apiErrorMessage(err, 'No se pudo reiniciar el ejercicio.'));
+    } finally {
+      setResetting(false);
+    }
+  }, [exerciseId]);
 
   if (loadError) {
     return (
@@ -110,9 +175,14 @@ export default function ExerciseDetail() {
 
   const outcome = submitOutcome || runOutcome;
   const isSubmitResult = Boolean(submitOutcome);
+  const showCelebration =
+    isSubmitResult && submitOutcome.allPassed && !submitOutcome.unlockedNextExerciseId && !celebrationDismissed;
 
   return (
     <div className="exercise-page">
+      {showCelebration && (
+        <CelebrationOverlay exerciseCount={exercise.orderIndex} onClose={() => setCelebrationDismissed(true)} />
+      )}
       <div className="exercise-panel">
         <Link to={`/practices/${practiceId}`} className="back-link">
           ← Todos los ejercicios
@@ -195,18 +265,19 @@ export default function ExerciseDetail() {
           options={{ minimap: { enabled: false }, fontSize: 14, automaticLayout: true }}
         />
         <div className="editor-actions">
-          <button type="button" className="btn" onClick={handleRun} disabled={running || submitting}>
-            {running ? 'Ejecutando…' : 'Ejecutar casos de ejemplo'}
+          <button type="button" className="btn" onClick={handleRun} disabled={busy}>
+            {running ? `Ejecutando… (${elapsedSeconds}s)` : 'Ejecutar casos de ejemplo'}
           </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleSubmit}
-            disabled={running || submitting}
-          >
-            {submitting ? 'Enviando…' : 'Enviar solución'}
+          <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={busy}>
+            {submitting ? `Enviando… (${elapsedSeconds}s)` : 'Enviar solución'}
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={handleReset} disabled={busy}>
+            {resetting ? 'Reiniciando…' : 'Reiniciar ejercicio'}
           </button>
         </div>
+        {busy && elapsedSeconds >= 4 && (
+          <p className="muted">Puede tardar unos segundos más si hay mucha actividad en el servidor.</p>
+        )}
         {actionError && <p className="form-error">{actionError}</p>}
       </div>
     </div>

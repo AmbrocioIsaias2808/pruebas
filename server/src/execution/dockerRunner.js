@@ -38,7 +38,11 @@ export async function compile(tempDir) {
     '-v', `${tempDir}:/sandbox:rw`,
     '--workdir', '/sandbox',
     config.dockerImage,
-    'g++', '-O2', '-std=c++17', '-Wall', '-o', 'prog', 'main.cpp',
+    // -O1 instead of -O2: these are correctness checks on small student
+    // programs, not perf-sensitive builds, and -O1 compiles ~2x faster than
+    // -O2 for a negligible run-time difference — that matters when many
+    // submissions are compiling concurrently.
+    'g++', '-O1', '-std=c++17', '-Wall', '-o', 'prog', 'main.cpp',
   ];
 
   const result = await runProcess('docker', args, {

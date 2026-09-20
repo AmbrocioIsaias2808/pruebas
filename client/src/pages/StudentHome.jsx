@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, apiErrorMessage } from '../api';
+import { api } from '../api';
 
 export default function StudentHome() {
   const [practices, setPractices] = useState(null);
@@ -47,16 +47,21 @@ export default function StudentHome() {
 
       {practices && practices.length > 0 && (
         <ul className="exercise-list">
-          {practices.map((p) => (
-            <li key={p.id} className="exercise-item">
-              <Link to={`/practices/${p.id}`} className="exercise-row">
-                <span className="exercise-title">{p.title}</span>
-                <span className="exercise-status">
-                  {p.completedCount} / {p.exerciseCount} completados
-                </span>
-              </Link>
-            </li>
-          ))}
+          {practices.map((p) => {
+            const pct = p.exerciseCount ? Math.round((p.completedCount / p.exerciseCount) * 100) : 0;
+            const done = p.exerciseCount > 0 && p.completedCount === p.exerciseCount;
+            return (
+              <li key={p.id} className="exercise-item">
+                <Link to={`/practices/${p.id}`} className="exercise-row">
+                  <span className="exercise-title">{p.title}</span>
+                  <div className="progress-bar-track">
+                    <div className={`progress-bar-fill${done ? ' complete' : ''}`} style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="exercise-status">{done ? '¡Completo! 🎉' : `${pct}%`}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

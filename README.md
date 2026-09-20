@@ -50,6 +50,21 @@ El servidor escucha en `http://localhost:4000`.
 - `docker` (por defecto, recomendado): cada compilación/ejecución corre en un contenedor aislado. Requiere que `npm run docker:build-runner` se haya ejecutado y que el daemon de Docker esté disponible.
 - `subprocess` (**solo para desarrollo local**, p. ej. si no tienes Docker instalado): compila y corre el código directamente en la máquina host, sin aislamiento de red/filesystem más allá de un timeout. **No usar en un despliegue expuesto a internet.**
 
+**Variables de entorno** (`server/.env`, ver `server/.env.example`):
+
+| Variable | Por defecto | Descripción |
+| --- | --- | --- |
+| `PORT` | `4000` | Puerto HTTP del backend. |
+| `JWT_SECRET` | — | Firma los tokens de sesión. **Cámbialo en producción** (`deploy/install.sh` genera uno aleatorio automáticamente). |
+| `EXECUTION_MODE` | `docker` | `docker` (aislado, recomendado) o `subprocess` (sin aislamiento, solo desarrollo). |
+| `DOCKER_RUNNER_IMAGE` | `cpp-judge-runner` | Imagen usada para compilar/ejecutar el código del alumno. |
+| `COMPILE_TIMEOUT_MS` | `10000` | Tiempo máximo de compilación antes de matar el contenedor. |
+| `RUN_TIMEOUT_MS` | `5000` | Tiempo máximo de ejecución por caso de prueba. |
+| `MAX_OUTPUT_BYTES` | `65536` | Tamaño máximo de stdout/stderr capturado (se trunca el resto). |
+| `CORS_ORIGIN` | `http://localhost:5173` | Origen permitido para peticiones del frontend. |
+| `MAX_CONCURRENT_EXECUTIONS` | `2 × núm. de CPUs` | Cuántas compilaciones/ejecuciones Docker corren **a la vez**; el resto espera en cola. Evita que una ráfaga de envíos simultáneos sature la CPU del servidor y provoque timeouts falsos en código correcto (ver `server/src/execution/concurrencyLimiter.js`). Súbelo solo si el servidor tiene más núcleos disponibles para esto. |
+| `MAX_EXECUTION_QUEUE` | `50` | Cuántos envíos pueden esperar en cola antes de rechazar nuevos con `503` ("El servidor está saturado...") en vez de dejarlos esperando indefinidamente. |
+
 ### 2. Frontend
 
 ```bash

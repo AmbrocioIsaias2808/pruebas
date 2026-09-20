@@ -8,7 +8,7 @@ export default function JoinPractice() {
   const { user, setSession } = useAuth();
   const navigate = useNavigate();
 
-  const [practice, setPractice] = useState(null);
+  const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [controlNumber, setControlNumber] = useState('');
@@ -18,7 +18,7 @@ export default function JoinPractice() {
   useEffect(() => {
     api
       .get(`/practices/by-code/${code}`)
-      .then((res) => setPractice(res.data.practice))
+      .then((res) => setData(res.data))
       .catch((err) => setLoadError(apiErrorMessage(err, 'No se pudo cargar la práctica.')));
   }, [code]);
 
@@ -59,7 +59,9 @@ export default function JoinPractice() {
       </div>
     );
   }
-  if (!practice) return <div className="page-loading">Cargando…</div>;
+  if (!data) return <div className="page-loading">Cargando…</div>;
+
+  const { practice, open, statusMessage } = data;
 
   return (
     <div className="auth-page">
@@ -70,7 +72,9 @@ export default function JoinPractice() {
           {practice.exerciseCount} ejercicio(s) · Publicado por {practice.ownerName}
         </p>
 
-        {user ? (
+        {!open ? (
+          <p className="form-error">{statusMessage}</p>
+        ) : user ? (
           <>
             <button type="button" className="btn btn-primary" onClick={joinAsCurrentUser} disabled={busy}>
               {busy ? 'Uniéndome…' : `Unirme como ${user.displayName}`}

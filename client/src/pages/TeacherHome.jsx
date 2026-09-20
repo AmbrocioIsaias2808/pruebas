@@ -9,7 +9,7 @@ export default function TeacherHome() {
   const [description, setDescription] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
-  const [copiedCode, setCopiedCode] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
   const navigate = useNavigate();
 
   function load() {
@@ -35,34 +35,44 @@ export default function TeacherHome() {
     }
   }
 
-  function shareUrl(code) {
-    return `${window.location.origin}/p/${code}`;
-  }
-
-  async function copyLink(code) {
+  async function handleDelete(practiceId, title) {
+    if (
+      !window.confirm(
+        `¿Eliminar permanentemente la práctica "${title}"? Se borrará junto con el progreso de todos los alumnos inscritos. Esta acción no se puede deshacer.`
+      )
+    ) {
+      return;
+    }
+    setError('');
+    setDeletingId(practiceId);
     try {
-      await navigator.clipboard.writeText(shareUrl(code));
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode(''), 1500);
-    } catch {
-      // Clipboard API may be unavailable; the link is still visible to copy manually.
+      await api.delete(`/practices/${practiceId}`);
+      load();
+    } catch (err) {
+      setError(apiErrorMessage(err, 'No se pudo eliminar la práctica.'));
+    } finally {
+      setDeletingId(null);
     }
   }
 
   return (
-    <div className="page">
-      <h1>Mis prácticas</h1>
+    <div className="page-wide">
+      <div className="page-header">
+        <h1>Mis prácticas</h1>
+      </div>
 
-      <form className="auth-card" onSubmit={onCreate} style={{ margin: '1rem 0' }}>
-        <h2 style={{ margin: 0 }}>Nueva práctica</h2>
-        <label>
-          Título
-          <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-        <label>
-          Descripción
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} />
-        </label>
+      <form className="practice-form" onSubmit={onCreate}>
+        <h2>Nueva práctica</h2>
+        <div className="practice-form-fields">
+          <label>
+            Título
+            <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label>
+            Descripción
+            <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} />
+          </label>
+        </div>
         {createError && <p className="form-error">{createError}</p>}
         <button type="submit" className="btn btn-primary" disabled={creating}>
           {creating ? 'Creando…' : 'Crear práctica'}
@@ -84,11 +94,19 @@ export default function TeacherHome() {
                 <Link to={`/docente/practices/${p.id}`} className="exercise-title">
                   {p.title}
                 </Link>
-                <span className="muted">
-                  {p.exerciseCount} ejercicio(s) · {p.studentCount} alumno(s)
+                <span className="stat-pill">
+                  {p.exerciseCount} ejercicio(s) · {p.studentCount} alumno(s) · {p.linkCount} enlace(s)
                 </span>
-                <button type="button" className="btn btn-ghost" onClick={() => copyLink(p.code)}>
-                  {copiedCode === p.code ? 'Copiado ✓' : `Copiar enlace (${p.code})`}
+                <Link to={`/docente/practices/${p.id}?tab=links`} className="btn btn-ghost">
+                  Gestionar enlaces
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => handleDelete(p.id, p.title)}
+                  disabled={deletingId === p.id}
+                >
+                  {deletingId === p.id ? 'Eliminando…' : 'Eliminar'}
                 </button>
               </div>
             </li>

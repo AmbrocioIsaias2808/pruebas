@@ -5,13 +5,39 @@ import { userView } from '../auth/routes.js';
 import { findOrCreateQuickUser, QuickJoinError } from '../auth/quickJoin.js';
 import {
   createPracticeCode,
-  getPracticeByCode,
+  createUniqueCode,
   getPracticeById,
   listExercisesForPractice,
-  enrollUserInPractice,
+  getLinkByCode,
+  getLinkById,
+  listLinksForPractice,
+  isLinkOpen,
+  linkStatusMessage,
+  getEnrollment,
+  enrollUserInLink,
 } from './service.js';
 
 const router = Router();
+
+function practiceView(p) {
+  return { id: p.id, title: p.title, description: p.description, ownerId: p.owner_id, createdAt: p.created_at };
+}
+
+function linkView(link) {
+  return {
+    id: link.id,
+    practiceId: link.practice_id,
+    code: link.code,
+    name: link.name,
+    description: link.description,
+    activeByDates: !!link.active_by_dates,
+    startDate: link.start_date,
+    endDate: link.end_date,
+    active: !!link.active,
+    createdAt: link.created_at,
+    open: isLinkOpen(link),
+  };
+}
 
 function ownedPracticeOr404(req, res) {
   const practice = getPracticeById(Number(req.params.id));
@@ -26,13 +52,40 @@ function ownedPracticeOr404(req, res) {
   return practice;
 }
 
+/** Loads a link + its parent practice, checking the requesting docente owns it. */
+function ownedLinkOr404(req, res) {
+  const link = getLinkById(req.params.linkId);
+  if (!link) {
+    res.status(404).json({ error: 'Enlace no encontrado.' });
+    return null;
+  }
+  const practice = getPracticeById(link.practice_id);
+  if (!practice || practice.owner_id !== req.userId) {
+    res.status(403).json({ error: 'No tienes permiso sobre este enlace.' });
+    return null;
+  }
+  return { link, practice };
+}
+
+function validateLinkPayload({ name, activeByDates, startDate, endDate }) {
+  if (typeof name !== 'string' || !name.trim()) return 'El nombre del enlace es requerido.';
+  if (activeByDates && !startDate && !endDate) {
+    return 'Si activas el control por fechas, define al menos una fecha de inicio o de cierre.';
+  }
+  if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
+    return 'La fecha de inicio no puede ser posterior a la de cierre.';
+  }
+  return null;
+}
+
 router.get('/mine', requireAuth, (req, res) => {
   if (req.userRole === 'docente') {
     const practices = db
       .prepare(
         `SELECT p.*,
                 (SELECT COUNT(*) FROM exercises e WHERE e.practice_id = p.id) AS exercise_count,
-                (SELECT COUNT(*) FROM enrollments en WHERE en.practice_id = p.id) AS student_count
+                (SELECT COUNT(*) FROM enrollments en WHERE en.practice_id = p.id) AS student_count,
+                (SELECT COUNT(*) FROM practice_links pl WHERE pl.practice_id = p.id) AS link_count
          FROM practices p
          WHERE p.owner_id = ?
          ORDER BY p.created_at DESC`
@@ -42,11 +95,11 @@ router.get('/mine', requireAuth, (req, res) => {
     return res.json({
       practices: practices.map((p) => ({
         id: p.id,
-        code: p.code,
         title: p.title,
         description: p.description,
         exerciseCount: p.exercise_count,
         studentCount: p.student_count,
+        linkCount: p.link_count,
       })),
     });
   }
@@ -55,8 +108,7 @@ router.get('/mine', requireAuth, (req, res) => {
     .prepare(
       `SELECT p.*,
               (SELECT COUNT(*) FROM exercises e WHERE e.practice_id = p.id) AS exercise_count,
-              (SELECT COUNT(*) FROM progress pr
-                 JOIN exercises e ON e.id = pr.exercise_id
+              (SELECT COUNT(*) FROM progress pr JOIN exercises e ON e.id = pr.exercise_id
                 WHERE e.practice_id = p.id AND pr.user_id = ? AND pr.status = 'completed') AS completed_count
        FROM practices p
        JOIN enrollments en ON en.practice_id = p.id
@@ -68,7 +120,6 @@ router.get('/mine', requireAuth, (req, res) => {
   res.json({
     practices: practices.map((p) => ({
       id: p.id,
-      code: p.code,
       title: p.title,
       description: p.description,
       exerciseCount: p.exercise_count,
@@ -88,45 +139,57 @@ router.post('/', requireAuth, requireRole('docente'), (req, res) => {
     .prepare('INSERT INTO practices (code, title, description, owner_id) VALUES (?, ?, ?, ?)')
     .run(code, title.trim(), (description || '').trim(), req.userId);
 
-  const practice = getPracticeById(info.lastInsertRowid);
-  res.status(201).json({ practice });
+  res.status(201).json({ practice: practiceView(getPracticeById(info.lastInsertRowid)) });
 });
 
 router.get('/by-code/:code', optionalAuth, (req, res) => {
-  const practice = getPracticeByCode(req.params.code);
-  if (!practice) return res.status(404).json({ error: 'No existe una práctica con ese código.' });
+  const link = getLinkByCode(req.params.code);
+  if (!link) return res.status(404).json({ error: 'No existe un enlace con ese código.' });
 
+  const practice = getPracticeById(link.practice_id);
   const owner = db.prepare('SELECT display_name FROM users WHERE id = ?').get(practice.owner_id);
   const exerciseCount = db
     .prepare('SELECT COUNT(*) AS c FROM exercises WHERE practice_id = ?')
     .get(practice.id).c;
+  const open = isLinkOpen(link);
 
   res.json({
     practice: {
       id: practice.id,
-      code: practice.code,
       title: practice.title,
       description: practice.description,
       ownerName: owner?.display_name || null,
       exerciseCount,
     },
+    link: { id: link.id, name: link.name, description: link.description },
+    open,
+    statusMessage: open ? null : linkStatusMessage(link),
   });
 });
 
 router.post('/by-code/:code/join', optionalAuth, (req, res) => {
-  const practice = getPracticeByCode(req.params.code);
-  if (!practice) return res.status(404).json({ error: 'No existe una práctica con ese código.' });
+  const link = getLinkByCode(req.params.code);
+  if (!link) return res.status(404).json({ error: 'No existe un enlace con ese código.' });
+  if (!isLinkOpen(link)) return res.status(403).json({ error: linkStatusMessage(link) });
 
   if (req.userId) {
-    enrollUserInPractice(req.userId, practice.id);
-    return res.json({ practiceId: practice.id });
+    const existing = getEnrollment(req.userId, link.practice_id);
+    if (existing && existing.link_id !== link.id) {
+      return res.status(409).json({ error: 'Ya estás inscrito en esta práctica a través de otro enlace.' });
+    }
+    enrollUserInLink(req.userId, link);
+    return res.json({ practiceId: link.practice_id });
   }
 
   const { controlNumber, displayName } = req.body || {};
   try {
     const user = findOrCreateQuickUser({ controlNumber, displayName });
-    enrollUserInPractice(user.id, practice.id);
-    res.json({ token: signToken(user), user: userView(user), practiceId: practice.id });
+    const existing = getEnrollment(user.id, link.practice_id);
+    if (existing && existing.link_id !== link.id) {
+      return res.status(409).json({ error: 'Ya estás inscrito en esta práctica a través de otro enlace.' });
+    }
+    enrollUserInLink(user.id, link);
+    res.json({ token: signToken(user), user: userView(user), practiceId: link.practice_id });
   } catch (err) {
     if (err instanceof QuickJoinError) return res.status(err.status).json({ error: err.message });
     throw err;
@@ -138,18 +201,18 @@ router.get('/:id/exercises', requireAuth, (req, res) => {
   if (!practice) return res.status(404).json({ error: 'Práctica no encontrada.' });
 
   const isOwner = practice.owner_id === req.userId;
-  const enrolled = db
-    .prepare('SELECT 1 FROM enrollments WHERE user_id = ? AND practice_id = ?')
-    .get(req.userId, practice.id);
+  const enrollment = getEnrollment(req.userId, practice.id);
 
-  if (!isOwner && !enrolled) {
+  if (!isOwner && !enrollment) {
     return res.status(403).json({ error: 'No estás inscrito en esta práctica.' });
   }
 
   const exercises = listExercisesForPractice(practice.id).map((ex) => {
-    const progress = db
-      .prepare('SELECT * FROM progress WHERE user_id = ? AND exercise_id = ?')
-      .get(req.userId, ex.id);
+    const progress = enrollment
+      ? db
+          .prepare('SELECT * FROM progress WHERE user_id = ? AND link_id = ? AND exercise_id = ?')
+          .get(req.userId, enrollment.link_id, ex.id)
+      : null;
     return {
       id: ex.id,
       orderIndex: ex.order_index,
@@ -161,7 +224,7 @@ router.get('/:id/exercises', requireAuth, (req, res) => {
   });
 
   res.json({
-    practice: { id: practice.id, code: practice.code, title: practice.title, description: practice.description },
+    practice: { id: practice.id, title: practice.title, description: practice.description },
     exercises,
   });
 });
@@ -191,10 +254,7 @@ router.get('/:id', requireAuth, requireRole('docente'), (req, res) => {
     };
   });
 
-  res.json({
-    practice: { id: practice.id, code: practice.code, title: practice.title, description: practice.description },
-    exercises,
-  });
+  res.json({ practice: practiceView(practice), exercises });
 });
 
 router.patch('/:id', requireAuth, requireRole('docente'), (req, res) => {
@@ -211,32 +271,125 @@ router.patch('/:id', requireAuth, requireRole('docente'), (req, res) => {
     (description || '').trim(),
     practice.id
   );
-  res.json({ practice: getPracticeById(practice.id) });
+  res.json({ practice: practiceView(getPracticeById(practice.id)) });
 });
 
-router.get('/:id/roster', requireAuth, requireRole('docente'), (req, res) => {
+router.delete('/:id', requireAuth, requireRole('docente'), (req, res) => {
   const practice = ownedPracticeOr404(req, res);
   if (!practice) return;
 
+  // Links, enrollments, tests, progress and exercises all cascade via the
+  // FKs declared in db.js (ON DELETE CASCADE) — deleting the practice row
+  // is enough.
+  db.prepare('DELETE FROM practices WHERE id = ?').run(practice.id);
+  res.json({ ok: true });
+});
+
+// --- Share links ------------------------------------------------------
+
+router.get('/:id/links', requireAuth, requireRole('docente'), (req, res) => {
+  const practice = ownedPracticeOr404(req, res);
+  if (!practice) return;
+
+  const links = listLinksForPractice(practice.id).map((link) => {
+    const studentCount = db
+      .prepare('SELECT COUNT(*) AS c FROM enrollments WHERE link_id = ?')
+      .get(link.id).c;
+    return { ...linkView(link), studentCount };
+  });
+
+  res.json({ links });
+});
+
+router.post('/:id/links', requireAuth, requireRole('docente'), (req, res) => {
+  const practice = ownedPracticeOr404(req, res);
+  if (!practice) return;
+
+  const { name, description, activeByDates, startDate, endDate, active } = req.body || {};
+  const error = validateLinkPayload({ name, activeByDates, startDate, endDate });
+  if (error) return res.status(400).json({ error });
+
+  const code = createUniqueCode();
+  const info = db
+    .prepare(
+      `INSERT INTO practice_links (practice_id, code, name, description, active_by_dates, start_date, end_date, active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      practice.id,
+      code,
+      name.trim(),
+      (description || '').trim(),
+      activeByDates ? 1 : 0,
+      activeByDates && startDate ? startDate : null,
+      activeByDates && endDate ? endDate : null,
+      active === false ? 0 : 1
+    );
+
+  res.status(201).json({ link: linkView(getLinkById(info.lastInsertRowid)) });
+});
+
+router.patch('/links/:linkId', requireAuth, requireRole('docente'), (req, res) => {
+  const owned = ownedLinkOr404(req, res);
+  if (!owned) return;
+
+  const { name, description, activeByDates, startDate, endDate, active } = req.body || {};
+  const error = validateLinkPayload({ name, activeByDates, startDate, endDate });
+  if (error) return res.status(400).json({ error });
+
+  db.prepare(
+    `UPDATE practice_links
+     SET name = ?, description = ?, active_by_dates = ?, start_date = ?, end_date = ?, active = ?
+     WHERE id = ?`
+  ).run(
+    name.trim(),
+    (description || '').trim(),
+    activeByDates ? 1 : 0,
+    activeByDates && startDate ? startDate : null,
+    activeByDates && endDate ? endDate : null,
+    active === false ? 0 : 1,
+    owned.link.id
+  );
+
+  res.json({ link: linkView(getLinkById(owned.link.id)) });
+});
+
+router.delete('/links/:linkId', requireAuth, requireRole('docente'), (req, res) => {
+  const owned = ownedLinkOr404(req, res);
+  if (!owned) return;
+
+  // Enrollments and progress for this link cascade via ON DELETE CASCADE.
+  db.prepare('DELETE FROM practice_links WHERE id = ?').run(owned.link.id);
+  res.json({ ok: true });
+});
+
+function csvCell(value) {
+  const str = String(value ?? '');
+  return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+}
+
+router.get('/links/:linkId/roster', requireAuth, requireRole('docente'), (req, res) => {
+  const owned = ownedLinkOr404(req, res);
+  if (!owned) return;
+
   const exerciseCount = db
     .prepare('SELECT COUNT(*) AS c FROM exercises WHERE practice_id = ?')
-    .get(practice.id).c;
+    .get(owned.practice.id).c;
 
   const students = db
     .prepare(
       `SELECT u.id, u.display_name, u.control_number, en.enrolled_at,
-              (SELECT COUNT(*) FROM progress pr JOIN exercises e ON e.id = pr.exercise_id
-                WHERE e.practice_id = ? AND pr.user_id = u.id AND pr.status = 'completed') AS completed_count,
-              (SELECT COALESCE(SUM(pr.attempts), 0) FROM progress pr JOIN exercises e ON e.id = pr.exercise_id
-                WHERE e.practice_id = ? AND pr.user_id = u.id) AS total_attempts
+              (SELECT COUNT(*) FROM progress pr WHERE pr.link_id = en.link_id AND pr.user_id = u.id AND pr.status = 'completed') AS completed_count,
+              (SELECT COALESCE(SUM(pr.attempts), 0) FROM progress pr WHERE pr.link_id = en.link_id AND pr.user_id = u.id) AS total_attempts
        FROM users u
        JOIN enrollments en ON en.user_id = u.id
-       WHERE en.practice_id = ?
+       WHERE en.link_id = ?
        ORDER BY u.display_name ASC`
     )
-    .all(practice.id, practice.id, practice.id);
+    .all(owned.link.id);
 
   res.json({
+    link: linkView(owned.link),
     exerciseCount,
     students: students.map((s) => ({
       id: s.id,
@@ -249,17 +402,52 @@ router.get('/:id/roster', requireAuth, requireRole('docente'), (req, res) => {
   });
 });
 
-router.get('/:id/students/:userId', requireAuth, requireRole('docente'), (req, res) => {
-  const practice = ownedPracticeOr404(req, res);
-  if (!practice) return;
+router.get('/links/:linkId/roster/export', requireAuth, requireRole('docente'), (req, res) => {
+  const owned = ownedLinkOr404(req, res);
+  if (!owned) return;
+
+  const exercises = listExercisesForPractice(owned.practice.id);
+  const students = db
+    .prepare(
+      `SELECT u.id, u.display_name, u.control_number
+       FROM users u JOIN enrollments en ON en.user_id = u.id
+       WHERE en.link_id = ?
+       ORDER BY u.display_name ASC`
+    )
+    .all(owned.link.id);
+
+  const completedSet = new Set(
+    db
+      .prepare(`SELECT user_id, exercise_id FROM progress WHERE link_id = ? AND status = 'completed'`)
+      .all(owned.link.id)
+      .map((r) => `${r.user_id}:${r.exercise_id}`)
+  );
+
+  const header = ['No. de control', 'Nombre', ...exercises.map((e) => `${e.order_index}. ${e.title}`), '% Avance'];
+  const rows = students.map((s) => {
+    const marks = exercises.map((e) => (completedSet.has(`${s.id}:${e.id}`) ? 1 : 0));
+    const completedCount = marks.filter((m) => m === 1).length;
+    const pct = exercises.length ? Math.round((completedCount / exercises.length) * 100) : 0;
+    return [s.control_number, s.display_name, ...marks, `${pct}%`];
+  });
+
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="progreso-${owned.link.code}.csv"`);
+  res.send(`﻿${csv}`);
+});
+
+router.get('/links/:linkId/students/:userId', requireAuth, requireRole('docente'), (req, res) => {
+  const owned = ownedLinkOr404(req, res);
+  if (!owned) return;
 
   const student = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(req.params.userId));
   if (!student) return res.status(404).json({ error: 'Alumno no encontrado.' });
 
-  const exercises = listExercisesForPractice(practice.id).map((ex) => {
+  const exercises = listExercisesForPractice(owned.practice.id).map((ex) => {
     const progress = db
-      .prepare('SELECT * FROM progress WHERE user_id = ? AND exercise_id = ?')
-      .get(student.id, ex.id);
+      .prepare('SELECT * FROM progress WHERE user_id = ? AND link_id = ? AND exercise_id = ?')
+      .get(student.id, owned.link.id, ex.id);
     return {
       id: ex.id,
       title: ex.title,

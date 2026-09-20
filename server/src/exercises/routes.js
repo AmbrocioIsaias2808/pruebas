@@ -2,7 +2,15 @@ import { Router } from 'express';
 import db from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { runSubmission } from '../execution/runner.js';
-import { unlockNextExercise, syncProgressForPractice } from '../practices/service.js';
+import { QueueFullError } from '../execution/concurrencyLimiter.js';
+import {
+  unlockNextExercise,
+  syncProgressForPractice,
+  getEnrollment,
+  getLinkById,
+  isLinkOpen,
+  linkStatusMessage,
+} from '../practices/service.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -86,9 +94,17 @@ function requireUnlocked(req, res, next) {
   const exercise = getExerciseWithPractice(Number(req.params.id));
   if (!exercise) return res.status(404).json({ error: 'Ejercicio no encontrado.' });
 
+  const enrollment = getEnrollment(req.userId, exercise.practice_id);
+  if (!enrollment) return res.status(403).json({ error: 'No estás inscrito en esta práctica.' });
+
+  const link = getLinkById(enrollment.link_id);
+  if (!isLinkOpen(link)) {
+    return res.status(403).json({ error: linkStatusMessage(link) || 'Este enlace ya no está disponible.' });
+  }
+
   const progress = db
-    .prepare('SELECT * FROM progress WHERE user_id = ? AND exercise_id = ?')
-    .get(req.userId, exercise.id);
+    .prepare('SELECT * FROM progress WHERE user_id = ? AND link_id = ? AND exercise_id = ?')
+    .get(req.userId, link.id, exercise.id);
 
   if (!progress || progress.status === 'locked') {
     return res.status(403).json({ error: 'Este ejercicio todavía está bloqueado.' });
@@ -96,8 +112,22 @@ function requireUnlocked(req, res, next) {
 
   req.exercise = exercise;
   req.progress = progress;
+  req.linkId = link.id;
   next();
 }
+
+router.post('/:id/reset', requireUnlocked, (req, res) => {
+  // Only resets *this* exercise's own progress row (code, attempts, status)
+  // back to its starting point. Other exercises' unlocked/completed state is
+  // untouched, so a student can redo one exercise without losing the rest
+  // of their advance in the practice.
+  db.prepare(
+    `UPDATE progress SET last_code = ?, attempts = 0, status = 'unlocked', completed_at = NULL, updated_at = datetime('now')
+     WHERE user_id = ? AND link_id = ? AND exercise_id = ?`
+  ).run(req.exercise.starter_code, req.userId, req.linkId, req.exercise.id);
+
+  res.json({ code: req.exercise.starter_code, status: 'unlocked', attempts: 0 });
+});
 
 router.get('/:id', requireUnlocked, (req, res) => {
   const tests = getTests(req.exercise.id);
@@ -125,12 +155,18 @@ router.post('/:id/run', requireUnlocked, async (req, res) => {
   }
 
   db.prepare(
-    `UPDATE progress SET last_code = ?, updated_at = datetime('now') WHERE user_id = ? AND exercise_id = ?`
-  ).run(code, req.userId, req.exercise.id);
+    `UPDATE progress SET last_code = ?, updated_at = datetime('now') WHERE user_id = ? AND link_id = ? AND exercise_id = ?`
+  ).run(code, req.userId, req.linkId, req.exercise.id);
 
   const tests = publicTests(getTests(req.exercise.id));
-  const { compileError, results } = await runSubmission({ code, tests });
-  res.json({ compileError, results, allPassed: !compileError && results.every((r) => r.passed) });
+  try {
+    const { compileError, results } = await runSubmission({ code, tests });
+    res.json({ compileError, results, allPassed: !compileError && results.every((r) => r.passed) });
+  } catch (err) {
+    if (err instanceof QueueFullError) return res.status(503).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Error interno del servidor.' });
+  }
 });
 
 router.post('/:id/submit', requireUnlocked, async (req, res) => {
@@ -140,7 +176,14 @@ router.post('/:id/submit', requireUnlocked, async (req, res) => {
   }
 
   const tests = getTests(req.exercise.id);
-  const { compileError, results } = await runSubmission({ code, tests });
+  let compileError, results;
+  try {
+    ({ compileError, results } = await runSubmission({ code, tests }));
+  } catch (err) {
+    if (err instanceof QueueFullError) return res.status(503).json({ error: err.message });
+    console.error(err);
+    return res.status(500).json({ error: 'Error interno del servidor.' });
+  }
   const allPassed = !compileError && results.length > 0 && results.every((r) => r.passed);
 
   db.transaction(() => {
@@ -149,11 +192,13 @@ router.post('/:id/submit', requireUnlocked, async (req, res) => {
        SET last_code = ?, attempts = attempts + 1, updated_at = datetime('now'),
            status = CASE WHEN ? THEN 'completed' ELSE status END,
            completed_at = CASE WHEN ? AND completed_at IS NULL THEN datetime('now') ELSE completed_at END
-       WHERE user_id = ? AND exercise_id = ?`
-    ).run(code, allPassed ? 1 : 0, allPassed ? 1 : 0, req.userId, req.exercise.id);
+       WHERE user_id = ? AND link_id = ? AND exercise_id = ?`
+    ).run(code, allPassed ? 1 : 0, allPassed ? 1 : 0, req.userId, req.linkId, req.exercise.id);
   })();
 
-  const nextExercise = allPassed ? unlockNextExercise(req.userId, req.exercise.practice_id, req.exercise.id) : null;
+  const nextExercise = allPassed
+    ? unlockNextExercise(req.userId, req.linkId, req.exercise.practice_id, req.exercise.id)
+    : null;
 
   res.json({ compileError, results, allPassed, unlockedNextExerciseId: nextExercise?.id ?? null });
 });
