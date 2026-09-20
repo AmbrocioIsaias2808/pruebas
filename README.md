@@ -1,237 +1,173 @@
-# CoreUI Free Bootstrap Admin Template [![Tweet](https://img.shields.io/twitter/url/http/shields.io.svg?style=social&logo=twitter)](https://twitter.com/intent/tweet?text=CoreUI%20-%20Free%20Bootstrap%204%20Admin%20Template%20&url=https://coreui.io&hashtags=bootstrap,admin,template,dashboard,panel,free,angular,react,vue)
+# C++ Judge
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![@coreui coreui](https://img.shields.io/badge/@coreui%20-coreui-lightgrey.svg?style=flat-square)](https://github.com/coreui/coreui)
-[![npm package][npm-coreui-badge]][npm-coreui]
-[![NPM downloads][npm-coreui-download]][npm-coreui]
+Plataforma interactiva para practicar C++: un docente crea una **práctica** (una tanda de ejercicios), da de alta cada ejercicio desde la GUI (código para completar o corregir + casos de prueba), y comparte un enlace. El alumno abre el enlace, edita el código en el navegador, lo compila y ejecuta en vivo, y solo avanza al siguiente ejercicio cuando su solución pasa todos los casos de prueba (incluyendo casos ocultos). El docente ve en todo momento la lista de alumnos inscritos, su progreso y el código que enviaron.
 
-[npm-coreui]: https://www.npmjs.com/package/@coreui/coreui
-[npm-coreui-badge]: https://img.shields.io/npm/v/@coreui/coreui.png?style=flat-square
-[npm-coreui-download]: https://img.shields.io/npm/dm/@coreui/coreui.svg?style=flat-square
+## Roles
 
-[![Bootstrap Admin Template](https://assets.coreui.io/products/coreui-free-bootstrap-admin-template-light-dark.webp)](https://coreui.io/product/free-bootstrap-admin-template/)
+- **Alumno**: se registra (correo, contraseña, nombre, número de control) o entra directamente desde el enlace de una práctica con solo su nombre y número de control (sin necesidad de crear una cuenta con contraseña).
+- **Docente**: crea prácticas, da de alta/edita/elimina ejercicios y casos de prueba, y consulta el progreso de sus alumnos.
 
-CoreUI Bootstrap Admin Panel Template is not another blend of 3rd parties free components and libraries. It's **the only Open Source Bootstrap Admin Dashboard Template built on the enterprise-grade hand-crafted [UI Components Library](https://github.com/coreui/coreui)** created and backed by professionals.
-**CoreUI Admin Template helps you build reliable web apps faster than before.** CoreUI offers 4 versions: [Angular](https://github.com/coreui/coreui-free-angular-admin-template), [Bootstrap](https://github.com/coreui/coreui-free-bootstrap-admin-template), [React.js](https://github.com/coreui/coreui-free-react-admin-template), and [Vue.js](https://github.com/coreui/coreui-free-vue-admin-template).
+**No hay autoservicio para volverse docente** (a propósito, para que no cualquiera pueda crear contenido): todo el mundo se registra como alumno y un administrador promueve la cuenta manualmente:
 
-Curious why I decided to create CoreUI? Please read this article: [Jack of all trades, master of none. Why Bootstrap Admin Templates suck.](https://medium.com/@lukaszholeczek/jack-of-all-trades-master-of-none-5ea53ef8a1f#.7eqx1bcd8)
-
-## Table of Contents
-
-* [Frameworks](#frameworks)
-* [CoreUI PRO](#coreui-pro)
-* [CoreUI PRO Bootstrap Admin Templates](#coreui-pro-bootstrap-admin-templates)
-* [Installation](#installation)
-* [Usage](#usage)
-* [What's included](#whats-included)
-* [Documentation](#documentation)
-* [Components](#components)
-* [Contributing](#contributing)
-* [Versioning](#versioning)
-* [Creators](#creators)
-* [Community](#community)
-* [Support CoreUI Development](#support-coreui-development)
-* [Copyright and license](#copyright-and-license)
-
-## Frameworks
-
-CoreUI is built on top of Bootstrap 5 and supports popular frameworks.
-
-* [CoreUI Free Angular Admin Template](https://github.com/coreui/coreui-free-angular-admin-template)
-* [CoreUI Free Bootstrap Admin Template](https://github.com/coreui/coreui-free-bootstrap-admin-template)
-* [CoreUI Free React.js Admin Template](https://github.com/coreui/coreui-free-react-admin-template)
-* [CoreUI Free Vue.js Admin Template](https://github.com/coreui/coreui-free-vue-admin-template)
-
-## CoreUI PRO
-
-* 💪  [CoreUI PRO Angular Admin Template](https://coreui.io/product/angular-dashboard-template/)
-* 💪  [CoreUI PRO Bootstrap Admin Template](https://coreui.io/product/bootstrap-dashboard-template/)
-* 💪  [CoreUI PRO Next.js Admin Template](https://coreui.io/product/next-js-dashboard-template/)
-* 💪  [CoreUI PRO React Admin Template](https://coreui.io/product/react-dashboard-template/)
-* 💪  [CoreUI PRO Vue Admin Template](https://coreui.io/product/vue-dashboard-template/)
-
-
-## CoreUI PRO Bootstrap Admin Templates
-
-| Default Theme | Light Theme |
-| --- | --- |
-| [![CoreUI PRO Bootstrap Admin Template](https://coreui.io/images/templates/coreui_pro_default_light_dark.webp)](https://coreui.io/product/bootstrap-dashboard-template/?theme=default) | [![CoreUI PRO Bootstrap Admin Template](https://coreui.io/images/templates/coreui_pro_light_light_dark.webp)](https://coreui.io/product/bootstrap-dashboard-template/?theme=light)|
-
-| Modern Theme | Bright Theme |
-| --- | --- |
-| [![CoreUI PRO Bootstrap Admin Template](https://coreui.io/images/templates/coreui_pro_default_v3_light_dark.webp)](https://coreui.io/product/bootstrap-dashboard-template/?theme=modern) | [![CoreUI PRO Bootstrap Admin Template](https://coreui.io/images/templates/coreui_pro_light_v3_light_dark.webp)](https://coreui.io/product/bootstrap-dashboard-template/?theme=bright)|
-
-## CoreUI Icons (522 Free icons) - Premium designed free icon set with marks in SVG, Webfont and raster formats.
-
-CoreUI Icons are beautifully crafted symbols for common actions and items. You can use them in your digital products for web or mobile app. Ready-to-use fonts and stylesheets that work with your favorite frameworks.
-
-[![CoreUI Free Icons](https://coreui.io/images/icons_free_bg_set.png)](https://github.com/coreui/coreui-icons/)
-
-[Download CoreUI Free Icons](https://github.com/coreui/coreui-icons/)
-
-## Installation
-
-### Clone repo
-
-``` bash
-# clone the repo
-$ git clone https://github.com/coreui/coreui-free-bootstrap-admin-template.git my-project
-
-# go into app's directory
-$ cd my-project
-
-# install app's dependencies
-$ npm install
+```bash
+cd server
+npm run set-role -- correo@ejemplo.com docente
 ```
 
-## Usage
-
-``` bash
-# serve with hot reload at localhost:3000.
-$ npm start
-
-# build for production with minification
-$ npm run build
-```
-
-## What's included
-
-Within the download you'll find the following directories and files, logically grouping common assets and providing both compiled and minified variations. You'll see something like this:
+## Arquitectura
 
 ```
-free-bootstrap-admin-template/
-├── build/
-├── src/
-│   ├── assets/
-│   │   ├── brand/
-│   │   ├── favicon/
-│   │   ├── icons/
-│   │   ├── img/
-│   ├── js/
-│   ├── pug/
-│   │   ├── _layout/
-│   │   ├── _partial/
-│   │   ├── base/
-│   │   ├── buttons/
-│   │   ├── icons/
-│   │   ├── notifications/
-│   │   ├── ...
-│   │   ├── index.pug
-│   │   └── ...
-│   ├── scss/
-│   ├── vendors/
-│   └── views/
-│       ├── base/
-│       ├── buttons/
-│       ├── css/
-│       ├── icons/
-│       ├── notifications/
-│       ├── ...
-│       ├── index.html
-│       └── ...
-└── package.json
+client/    React + Vite + Monaco Editor (el editor de VS Code en el navegador)
+server/    Node/Express + SQLite (usuarios, prácticas, ejercicios, progreso) + compilación sandboxed en Docker
 ```
 
-## Documentation
+- **Prácticas**: cada una tiene un código corto único (p. ej. `K7XQ2P`) y un enlace `/p/<código>` para compartir. Los ejercicios de una práctica tienen su propio orden de desbloqueo, independiente de otras prácticas.
+- **Progreso**: por alumno y por ejercicio. El primer ejercicio de una práctica empieza `unlocked`, el resto `locked`; al pasar todos los casos de un ejercicio se marca `completed` y se desbloquea el siguiente **dentro de esa práctica**.
+- **Ejecución de código**: cada envío se compila y corre **dentro de un contenedor Docker efímero** (imagen `cpp-judge-runner`), sin red, con memoria/CPU/procesos limitados, sistema de archivos de solo lectura y usuario sin privilegios. Ver `server/src/execution/dockerRunner.js`.
+- **Casos de prueba públicos vs. ocultos**: cada ejercicio define casos públicos (el alumno ve entrada/salida esperada/obtenida) y ocultos (solo se informa si pasó o no), para evitar que basten los casos de ejemplo para "pasar" sin resolver el problema real.
 
-The documentation for the CoreUI Free Bootstrap Admin Template is hosted at our website [CoreUI](https://coreui.io/bootstrap/docs/templates/installation/)
+## Requisitos
 
-## Components
+- Node.js 20+
+- Docker (para ejecutar el código de los estudiantes de forma aislada — **recomendado y requerido en producción**)
+- g++ (solo si usarás el modo de desarrollo sin Docker, ver abajo)
 
-CoreUI Bootstrap Admin Templates are built on top of CoreUI and CoreUI PRO UI components libraries, including all of these components.
+## Puesta en marcha
 
-- [Bootstrap Accordion](https://coreui.io/bootstrap/docs/components/accordion/)
-- [Bootstrap Alert](https://coreui.io/bootstrap/docs/components/alert/)
-- [Bootstrap Autocomplete](https://coreui.io/bootstrap/docs/forms/autocomplete/) **PRO**
-- [Bootstrap Avatar](https://coreui.io/bootstrap/docs/components/avatar/)
-- [Bootstrap Badge](https://coreui.io/bootstrap/docs/components/badge/)
-- [Bootstrap Breadcrumb](https://coreui.io/bootstrap/docs/components/breadcrumb/)
-- [Bootstrap Button](https://coreui.io/bootstrap/docs/components/button/)
-- [Bootstrap Button Group](https://coreui.io/bootstrap/docs/components/button-group/)
-- [Bootstrap Callout](https://coreui.io/bootstrap/docs/components/callout/)
-- [Bootstrap Card](https://coreui.io/bootstrap/docs/components/card/)
-- [Bootstrap Carousel](https://coreui.io/bootstrap/docs/components/carousel/)
-- [Bootstrap Checkbox](https://coreui.io/bootstrap/docs/forms/checkbox/)
-- [Bootstrap Close Button](https://coreui.io/bootstrap/docs/components/close-button/)
-- [Bootstrap Calendar](https://coreui.io/bootstrap/docs/components/calendar/) **PRO**
-- [Bootstrap Collapse](https://coreui.io/bootstrap/docs/components/collapse/)
-- [Bootstrap Date Picker](https://coreui.io/bootstrap/docs/forms/date-picker/) **PRO**
-- [Bootstrap Date Range Picker](https://coreui.io/bootstrap/docs/forms/date-range-picker/) **PRO**
-- [Bootstrap Dropdown](https://coreui.io/bootstrap/docs/components/dropdown/)
-- [Bootstrap Floating Labels](https://coreui.io/bootstrap/docs/forms/floating-labels/)
-- [Bootstrap Footer](https://coreui.io/bootstrap/docs/components/footer/)
-- [Bootstrap Header](https://coreui.io/bootstrap/docs/components/header/)
-- [Bootstrap Image](https://coreui.io/bootstrap/docs/components/image/)
-- [Bootstrap Input](https://coreui.io/bootstrap/docs/forms/input/)
-- [Bootstrap Input Group](https://coreui.io/bootstrap/docs/forms/input-group/)
-- [Bootstrap List Group](https://coreui.io/bootstrap/docs/components/list-group/)
-- [Bootstrap Loading Button](https://coreui.io/bootstrap/docs/components/loading-button/) **PRO**
-- [Bootstrap Modal](https://coreui.io/bootstrap/docs/components/modal/)
-- [Bootstrap Multi Select](https://coreui.io/bootstrap/docs/forms/multi-select/) **PRO**
-- [Bootstrap Navs & Tabs](https://coreui.io/bootstrap/docs/components/navs-tabs/)
-- [Bootstrap Navbar](https://coreui.io/bootstrap/docs/components/navbar/)
-- [Bootstrap Offcanvas](https://coreui.io/bootstrap/docs/components/offcanvas/)
-- [Bootstrap Pagination](https://coreui.io/bootstrap/docs/components/pagination/)
-- [Bootstrap Password Input](https://coreui.io/bootstrap/docs/forms/password-input/) **PRO**
-- [Bootstrap Placeholder](https://coreui.io/bootstrap/docs/components/placeholder/)
-- [Bootstrap Popover](https://coreui.io/bootstrap/docs/components/popover/)
-- [Bootstrap Progress](https://coreui.io/bootstrap/docs/components/progress/)
-- [Bootstrap Radio](https://coreui.io/bootstrap/docs/forms/radio/)
-- [Bootstrap Range](https://coreui.io/bootstrap/docs/forms/range/)
-- [Bootstrap Range Slider](https://coreui.io/bootstrap/docs/forms/range-slider/) **PRO**
-- [Bootstrap Rating](https://coreui.io/bootstrap/docs/forms/rating/) **PRO**
-- [Bootstrap Select](https://coreui.io/bootstrap/docs/forms/select/)
-- [Bootstrap Sidebar](https://coreui.io/bootstrap/docs/components/sidebar/)
-- [Bootstrap Spinner](https://coreui.io/bootstrap/docs/components/spinner/)
-- [Bootstrap Stepper](https://coreui.io/bootstrap/docs/forms/stepper/) **PRO**
-- [Bootstrap Switch](https://coreui.io/bootstrap/docs/forms/switch/)
-- [Bootstrap Table](https://coreui.io/bootstrap/docs/components/table/)
-- [Bootstrap Textarea](https://coreui.io/bootstrap/docs/forms/textarea/)
-- [Bootstrap Time Picker](https://coreui.io/bootstrap/docs/forms/time-picker/) **PRO**
-- [Bootstrap Toast](https://coreui.io/bootstrap/docs/components/toast/)
-- [Bootstrap Tooltip](https://coreui.io/bootstrap/docs/components/tooltip/)
+### 1. Backend
 
-## Contributing
+```bash
+cd server
+npm install
+cp .env.example .env   # ajusta JWT_SECRET en producción
+npm run docker:build-runner   # construye la imagen sandbox (requiere Docker)
+npm run dev
+```
 
-Please read through our [contributing guidelines](https://github.com/coreui/coreui-free-bootstrap-admin-template/blob/main/.github/CONTRIBUTING.md). Included are directions for opening issues, coding standards, and notes on development.
+El servidor escucha en `http://localhost:4000`.
 
-Editor preferences are available in the [editor config](https://github.com/coreui/coreui-free-bootstrap-admin-template/blob/main/.editorconfig) for easy use in common text editors. Read more and download plugins at <http://editorconfig.org>.
+**Modo de ejecución** (`EXECUTION_MODE` en `.env`):
+- `docker` (por defecto, recomendado): cada compilación/ejecución corre en un contenedor aislado. Requiere que `npm run docker:build-runner` se haya ejecutado y que el daemon de Docker esté disponible.
+- `subprocess` (**solo para desarrollo local**, p. ej. si no tienes Docker instalado): compila y corre el código directamente en la máquina host, sin aislamiento de red/filesystem más allá de un timeout. **No usar en un despliegue expuesto a internet.**
 
-## Versioning
+**Variables de entorno** (`server/.env`, ver `server/.env.example`):
 
-For transparency into our release cycle and in striving to maintain backward compatibility,CoreUI Free Admin Template is maintained under [the Semantic Versioning guidelines](http://semver.org/).
+| Variable | Por defecto | Descripción |
+| --- | --- | --- |
+| `PORT` | `4000` | Puerto HTTP del backend. |
+| `JWT_SECRET` | — | Firma los tokens de sesión. **Cámbialo en producción** (`deploy/install.sh` genera uno aleatorio automáticamente). |
+| `EXECUTION_MODE` | `docker` | `docker` (aislado, recomendado) o `subprocess` (sin aislamiento, solo desarrollo). |
+| `DOCKER_RUNNER_IMAGE` | `cpp-judge-runner` | Imagen usada para compilar/ejecutar el código del alumno. |
+| `COMPILE_TIMEOUT_MS` | `10000` | Tiempo máximo de compilación antes de matar el contenedor. |
+| `RUN_TIMEOUT_MS` | `5000` | Tiempo máximo de ejecución por caso de prueba. |
+| `MAX_OUTPUT_BYTES` | `65536` | Tamaño máximo de stdout/stderr capturado (se trunca el resto). |
+| `CORS_ORIGIN` | `http://localhost:5173` | Origen permitido para peticiones del frontend. |
+| `MAX_CONCURRENT_EXECUTIONS` | `2 × núm. de CPUs` | Cuántas compilaciones/ejecuciones Docker corren **a la vez**; el resto espera en cola. Evita que una ráfaga de envíos simultáneos sature la CPU del servidor y provoque timeouts falsos en código correcto (ver `server/src/execution/concurrencyLimiter.js`). Súbelo solo si el servidor tiene más núcleos disponibles para esto. |
+| `MAX_EXECUTION_QUEUE` | `50` | Cuántos envíos pueden esperar en cola antes de rechazar nuevos con `503` ("El servidor está saturado...") en vez de dejarlos esperando indefinidamente. |
 
-See [the Releases section of our project](https://github.com/coreui/coreui-free-bootstrap-admin-template/releases) for changelogs for each release version.
+### 2. Frontend
 
-## Creators
+```bash
+cd client
+npm install
+npm run dev
+```
 
-**Łukasz Holeczek**
+Abre `http://localhost:5173`. En desarrollo, Vite hace proxy de `/api` hacia `http://localhost:4000`.
 
-* <https://twitter.com/lukaszholeczek>
-* <https://github.com/mrholek>
+Para producción: `npm run build` genera `client/dist`, que puede servirse como archivos estáticos (por ejemplo detrás del mismo proceso Express, un CDN, o nginx) apuntando las peticiones `/api` al backend.
 
-**Andrzej Kopański**
+### 3. Crear tu primer docente y una práctica de ejemplo (opcional)
 
-* <https://github.com/xidedix>
+```bash
+cd server
+# 1. Regístrate normalmente desde la app (http://localhost:5173/register)
+# 2. Promuévete a docente:
+npm run set-role -- tu-correo@ejemplo.com docente
+# 3. (Opcional) crea una práctica de ejemplo con los 5 ejercicios de muestra:
+npm run seed -- tu-correo@ejemplo.com
+```
 
-**CoreUI Team**
+El comando `seed` imprime el enlace (`/p/<código>`) listo para compartir con tus alumnos.
 
-* <https://twitter.com/core_ui>
-* <https://github.com/coreui>
-* <https://github.com/orgs/coreui/people>
+## Despliegue en un servidor (producción)
 
-## Community
+Para un servidor Ubuntu/Debian propio (VPS, on-prem, etc.), `deploy/install.sh` automatiza todo: instala Docker/Node/nginx si faltan, genera `server/.env` con un `JWT_SECRET` aleatorio, construye la imagen sandbox, compila el frontend, y deja el backend corriendo como servicio de systemd (`cpp-judge`) detrás de nginx.
 
-Get updates on CoreUI's development and chat with the project maintainers and community members.
+```bash
+git clone -b claude/cpp-exercises-platform-1aih6h https://github.com/AmbrocioIsaias2808/pruebas.git cpp-judge
+cd cpp-judge
+sudo ./deploy/install.sh                 # sirve por IP, sin HTTPS
+sudo ./deploy/install.sh tu-dominio.com   # o con un dominio ya apuntando al servidor
+```
 
-- Follow [@core_ui on Twitter](https://twitter.com/core_ui).
-- Read and subscribe to [CoreUI Blog](https://coreui.io/blog/).
+Es idempotente: si algo falla a medio camino (por ejemplo el clásico `authentication required` de Docker Hub al jalar la imagen base — el script ya hace `docker logout` antes de intentar), simplemente vuelve a correrlo.
 
-## Support CoreUI Development
+Con dominio, para activar HTTPS después: `sudo certbot --nginx -d tu-dominio.com` (instala certbot con `sudo apt install certbot python3-certbot-nginx` si no lo tienes).
 
-CoreUI is an MIT-licensed open source project and is completely free to use. However, the amount of effort needed to maintain and develop new features for the project is not sustainable without proper financial backing. You can support development by buying the [CoreUI PRO](https://coreui.io/pricing/?framework=bootstrap&src=github-coreui-free-bootstrap-admin-template) or by becoming a sponsor via [Open Collective](https://opencollective.com/coreui/).
+Cuando subas cambios de código más adelante:
 
+```bash
+cd cpp-judge
+sudo ./deploy/update.sh   # git pull + reinstala deps + recompila + reinicia el servicio
+```
 
-## Copyright and license
+Comandos útiles una vez desplegado:
 
-copyright 2025 creativeLabs Łukasz Holeczek. Code released under [the MIT license](https://github.com/coreui/coreui-free-bootstrap-admin-template/blob/main/LICENSE).
+```bash
+sudo systemctl status cpp-judge     # estado del backend
+sudo journalctl -u cpp-judge -f     # logs en vivo
+sudo systemctl restart cpp-judge    # reiniciar tras cambiar server/.env a mano
+```
+
+## Flujo de uso
+
+### Como docente
+
+1. Inicia sesión → **Mis prácticas** muestra tus prácticas y un formulario para crear una nueva (título + descripción).
+2. Al crear una práctica, entras a su vista de gestión con dos pestañas:
+   - **Ejercicios**: alta (`+ Nuevo ejercicio`), edición y eliminación. El formulario de ejercicio incluye título, descripción, dificultad, el código inicial (editor Monaco) y una lista editable de casos de prueba (cada uno con nombre, entrada, salida esperada y si es oculto).
+   - **Alumnos**: lista de quienes se han unido (nombre, número de control, ejercicios completados, intentos totales), con un enlace a **Ver detalle** por alumno: el estado de cada ejercicio y el último código que envió.
+3. El enlace para compartir (`http://.../p/<código>`) aparece en la parte superior de la vista de gestión, con un botón de copiar en la lista de prácticas.
+
+### Como alumno
+
+1. Abre el enlace de la práctica (`/p/<código>`).
+   - Si ya tienes cuenta y sesión iniciada: un botón te une con un clic.
+   - Si no tienes cuenta: un formulario pide solo **nombre** y **número de control** (sin contraseña) y te une de inmediato.
+2. Resuelve los ejercicios en orden: edítalos en el editor, usa **Ejecutar casos de ejemplo** para probar, y **Enviar solución** para validar contra todos los casos (incluidos los ocultos) y desbloquear el siguiente.
+
+> El acceso rápido (solo nombre + número de control) no tiene contraseña: para continuar desde otro dispositivo, vuelve a abrir el mismo enlace de la práctica con el mismo número de control. Si ese número de control ya tiene una cuenta con contraseña, la plataforma lo rechaza y pide iniciar sesión normalmente, para que nadie pueda "entrar" con el número de control de otra persona.
+
+## Seguridad
+
+- El código del estudiante nunca corre en el proceso del servidor: siempre se delega a `docker run` con `--network none`, límites de memoria/CPU/pids, `--cap-drop ALL`, `--read-only` y un usuario sin privilegios (ver `server/docker/runner.Dockerfile` y `server/src/execution/dockerRunner.js`).
+- Hay timeouts independientes para compilación y ejecución de cada caso de prueba; si se exceden, el contenedor se mata (`docker kill`).
+- La salida capturada (stdout/stderr) se trunca a un tamaño máximo para evitar que un programa que imprime sin parar agote memoria del servidor.
+- Las contraseñas se guardan con bcrypt; las sesiones usan JWT firmado con `JWT_SECRET` (cámbialo en producción).
+- Solo el docente dueño de una práctica puede editarla, gestionar sus ejercicios o ver el roster/progreso de sus alumnos (verificado en cada ruta, no solo en la UI).
+
+## Estructura de la API
+
+Todas las rutas (salvo registro/login/`by-code`) requieren `Authorization: Bearer <token>`.
+
+| Método | Ruta | Rol | Descripción |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | — | Crea una cuenta de alumno (correo, contraseña, nombre, número de control) |
+| POST | `/api/auth/login` | — | Inicia sesión |
+| GET | `/api/auth/me` | cualquiera | Usuario actual |
+| GET | `/api/practices/mine` | cualquiera | Prácticas propias (creadas si es docente, inscritas si es alumno) |
+| POST | `/api/practices` | docente | Crea una práctica (genera código único) |
+| GET | `/api/practices/by-code/:code` | — | Info pública de una práctica (para la pantalla de unirse) |
+| POST | `/api/practices/by-code/:code/join` | — / cualquiera | Une al usuario autenticado, o crea una cuenta ligera (nombre + número de control) y une |
+| GET | `/api/practices/:id` | docente dueño | Detalle de gestión: ejercicios + casos de prueba completos |
+| PATCH | `/api/practices/:id` | docente dueño | Edita título/descripción |
+| GET | `/api/practices/:id/exercises` | inscrito o dueño | Lista de ejercicios con estado, para el alumno |
+| GET | `/api/practices/:id/roster` | docente dueño | Lista de alumnos inscritos con progreso |
+| GET | `/api/practices/:id/students/:userId` | docente dueño | Detalle por ejercicio de un alumno (estado, intentos, último código) |
+| POST | `/api/practices/:practiceId/exercises` | docente dueño | Crea un ejercicio (con sus casos de prueba) |
+| PATCH | `/api/exercises/:id` | docente dueño | Edita un ejercicio y reemplaza sus casos de prueba |
+| DELETE | `/api/exercises/:id` | docente dueño | Elimina un ejercicio |
+| GET | `/api/exercises/:id` | inscrito | Detalle de un ejercicio desbloqueado (código guardado, casos públicos) |
+| POST | `/api/exercises/:id/run` | inscrito | Compila y corre solo los casos públicos (no afecta el progreso) |
+| POST | `/api/exercises/:id/submit` | inscrito | Compila y corre todos los casos; si pasan todos, marca completado y desbloquea el siguiente |

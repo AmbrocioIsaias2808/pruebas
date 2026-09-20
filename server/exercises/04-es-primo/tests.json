@@ -1,0 +1,10 @@
+{
+  "tests": [
+    { "name": "primo pequeño", "stdin": "7", "expected": "true", "hidden": false },
+    { "name": "no primo", "stdin": "8", "expected": "false", "hidden": false },
+    { "name": "uno", "stdin": "1", "expected": "false", "hidden": true },
+    { "name": "dos", "stdin": "2", "expected": "true", "hidden": true },
+    { "name": "primo grande", "stdin": "97", "expected": "true", "hidden": true },
+    { "name": "cuadrado", "stdin": "49", "expected": "false", "hidden": true }
+  ]
+}

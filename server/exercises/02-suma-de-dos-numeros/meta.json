@@ -1,0 +1,6 @@
+{
+  "order": 2,
+  "title": "Suma de dos números",
+  "difficulty": "facil",
+  "description": "Lee dos números enteros desde la entrada estándar (uno o ambos en la misma línea, separados por espacio) e imprime su suma. Completa la parte marcada con `TODO`."
+}

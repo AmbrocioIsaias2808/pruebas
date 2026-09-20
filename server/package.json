@@ -1,0 +1,24 @@
+{
+  "name": "cpp-judge-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API backend for the interactive C++ exercises platform: auth, exercise catalog, sandboxed compile/run, and student progress.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "docker:build-runner": "docker build -t cpp-judge-runner -f docker/runner.Dockerfile docker",
+    "set-role": "node src/scripts/setRole.js",
+    "seed": "node src/scripts/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "tests": [
+    { "name": "salida exacta", "stdin": "", "expected": "Hola, mundo!", "hidden": false }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "order": 4,
+  "title": "¿Es primo?",
+  "difficulty": "media",
+  "description": "Completa la función `esPrimo` para que devuelva `true` si el número recibido es primo y `false` en caso contrario. Recuerda que los números menores que 2 no son primos."
+}
